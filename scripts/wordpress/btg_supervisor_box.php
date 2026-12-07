@@ -1,13 +1,11 @@
 
-/* BTG: ブログ記事の下に「この記事の監修者」を表示
- * 基本は岩井院長。投稿にタグ「監修：村瀬」(slug: kanshu-murase) を付けると村瀬先生に切り替わる。
+/* BTG: ブログ記事の「この記事の監修者」
+ * 記事に [監修岩井] か [監修村瀬] を貼ると、その場所に枠が出る（下書き「監修者の枠コピペ用」を参照）。
+ * 何も貼らない記事は下に自動で岩井院長（タグ「監修：村瀬」slug: kanshu-murase を付けると村瀬先生）。
  * 公式は子テーマ swell_child、事故ブログは komaki-jiko の functions.php 末尾に貼る（$top だけ違う）。
  */
 if ( ! function_exists( 'btg_supervisor_box' ) ) {
-	function btg_supervisor_box( $content ) {
-		if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || doing_filter( 'get_the_excerpt' ) || post_password_required() ) {
-			return $content;
-		}
+	function btg_supervisor_html( $key ) {
 		$top  = '__TOP__';
 		$img  = 'https://bonetechgroup.github.io/btg-komaki-site/assets/staff/';
 		$list = array(
@@ -26,7 +24,6 @@ if ( ! function_exists( 'btg_supervisor_box' ) ) {
 				'bio'   => '接骨院で副院長を経験。2025年4月に<span>いわくら肩甲骨骨盤接骨院へ</span>入社し、2026年4月から<span>BTG接骨院 小牧院に</span><span>在籍しています。</span>',
 			),
 		);
-		$key  = has_tag( 'kanshu-murase' ) ? 'murase' : 'iwai';
 		$s    = $list[ $key ];
 		$fy   = (int) wp_date( 'n' ) >= 4 ? (int) wp_date( 'Y' ) : (int) wp_date( 'Y' ) - 1;
 		$nen  = $fy - $s['since'] + 1;
@@ -81,7 +78,31 @@ if ( ! function_exists( 'btg_supervisor_box' ) ) {
 			),
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( $ld, JSON_UNESCAPED_UNICODE ) . '</script>';
-		return $content . ob_get_clean();
+		return ob_get_clean();
+	}
+
+	function btg_supervisor_box( $content ) {
+		if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || doing_filter( 'get_the_excerpt' ) || post_password_required() ) {
+			return $content;
+		}
+		// 記事内に監修者の枠を貼ってある場合は、自動の枠を足さない
+		if ( false !== strpos( $content, 'class="btg-sv"' ) ) {
+			return $content;
+		}
+		return $content . btg_supervisor_html( has_tag( 'kanshu-murase' ) ? 'murase' : 'iwai' );
 	}
 	add_filter( 'the_content', 'btg_supervisor_box', 20 );
+
+	// 段落に貼った場合は、外側の<p>を外してから枠にする
+	add_filter( 'the_content', function ( $content ) {
+		$out = preg_replace( '#<p[^>]*>\s*(\[監修(?:岩井|村瀬)\])\s*</p>#u', '$1', $content );
+		return null === $out ? $content : $out;
+	}, 10 );
+
+	add_shortcode( '監修岩井', function () {
+		return btg_supervisor_html( 'iwai' );
+	} );
+	add_shortcode( '監修村瀬', function () {
+		return btg_supervisor_html( 'murase' );
+	} );
 }
