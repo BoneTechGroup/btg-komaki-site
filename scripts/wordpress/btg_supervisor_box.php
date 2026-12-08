@@ -49,7 +49,8 @@ if ( ! function_exists( 'btg_supervisor_box' ) ) {
 .btg-sv .btg-sv-ph img{display:block;width:84px;height:84px;margin:0;border-radius:50%;object-fit:cover}
 .btg-sv .btg-sv-n{font-size:16px;font-weight:700;line-height:1.5;margin:0 0 6px !important}
 .btg-sv .btg-sv-n a{color:#07807b;text-decoration:underline;text-underline-offset:3px}
-.btg-sv-n span,.btg-sv-bio span,.btg-sv-ci span,.btg-sv-d span,.btg-sv-dt span{display:inline-block}
+.btg-sv-n span,.btg-sv-bio span,.btg-sv-ci span,.btg-sv-d span,.btg-sv-dt span,.btg-sv-note span{display:inline-block}
+.btg-sv-dt span{margin-right:1em}
 .btg-sv .btg-sv-m{font-size:11.5px;color:#5b6b6b;line-height:1.8}
 .btg-sv .btg-sv-bio{grid-column:1/-1;font-size:13px;line-height:1.9;color:#2b3a3a;text-wrap:pretty}
 .btg-sv .btg-sv-more{display:inline-block;white-space:nowrap;margin-left:.4em;color:#07807b;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -93,7 +94,8 @@ if ( ! function_exists( 'btg_supervisor_box' ) ) {
 		$c = array(
 			'name'    => 'BTG接骨院 小牧院',
 			'zip'     => '485-0058',
-			'address' => '愛知県小牧市小木1丁目112 プローグ小木Ⅱ 1階',
+			'addr1'   => '愛知県小牧市小木1丁目112',
+			'addr2'   => 'プローグ小木Ⅱ 1階',
 			'tel'     => '0568-90-1841',
 			'tel_n'   => '+81-568-90-1841',
 			'line'    => $jiko ? 'https://lin.ee/XPgv3I6' : 'https://lin.ee/XQNXiXQ',
@@ -101,10 +103,10 @@ if ( ! function_exists( 'btg_supervisor_box' ) ) {
 		);
 		if ( $jiko ) {
 			$intro = '小牧市小木にある、交通事故によるケガ（むち打ちなど）のご相談を中心にした接骨院です。国家資格の柔道整復師が、事故の状況やお体の状態をうかがいながらサポートします。自賠責保険が適用される場合は、窓口負担0円で施術を受けられます。';
-			$yoyaku = 'LINE・お電話（予約優先制。空きがあれば当日も可）';
+			$yoyaku = '<span>LINE・お電話から</span> <span>予約優先制（空きがあれば当日も可）</span>';
 		} else {
 			$intro = '小牧市小木にある接骨院です。国家資格の柔道整復師が、肩こり・腰痛・骨盤や姿勢のお悩みから、交通事故によるむち打ちなどのケガまで、お体の状態に合わせてサポートします。';
-			$yoyaku = 'LINE・WEB・お電話（予約優先制。空きがあれば当日も可）';
+			$yoyaku = '<span>LINE・WEB・お電話から</span> <span>予約優先制（空きがあれば当日も可）</span>';
 		}
 		$pub = get_the_date( 'Y年n月j日' );
 		$mod = get_the_modified_date( 'Y年n月j日' );
@@ -126,16 +128,16 @@ if ( ! function_exists( 'btg_supervisor_box' ) ) {
 <p class="btg-sv-cn">発信元：<?php echo esc_html( $c['name'] ); ?></p>
 <p class="btg-sv-ci"><?php echo esc_html( $intro ); ?></p>
 <dl class="btg-sv-d">
-<div><dt>住所</dt><dd>〒<?php echo esc_html( $c['zip'] ); ?> <span><?php echo esc_html( $c['address'] ); ?></span> <a href="<?php echo esc_url( $c['map'] ); ?>" target="_blank" rel="noopener">地図を見る</a></dd></div>
+<div><dt>住所</dt><dd><span>〒<?php echo esc_html( $c['zip'] ); ?></span> <span><?php echo esc_html( $c['addr1'] ); ?></span> <span><?php echo esc_html( $c['addr2'] ); ?></span> <a href="<?php echo esc_url( $c['map'] ); ?>" target="_blank" rel="noopener">地図を見る</a></dd></div>
 <div><dt>電話</dt><dd><a href="tel:<?php echo esc_attr( str_replace( '-', '', $c['tel'] ) ); ?>"><?php echo esc_html( $c['tel'] ); ?></a></dd></div>
 <div><dt>受付時間</dt><dd><span>平日 9:30〜12:30／15:00〜19:30</span> <span>土曜 9:30〜13:30</span><br><span>交通事故のご相談は20:00まで受付</span></dd></div>
 <div><dt>定休日</dt><dd><span>日曜・第2、第4月曜</span> <span>（祝日は通常営業）</span></dd></div>
-<div><dt>アクセス</dt><dd><span>国道41号線から県道451号線に入ってすぐ左。</span> <span>小牧ICから車で約6分。</span> <span>院の前に駐車場あり（5台）。</span></dd></div>
-<div><dt>ご予約</dt><dd><?php echo esc_html( $yoyaku ); ?></dd></div>
+<div><dt>アクセス</dt><dd><span>国道41号線から県道451号線に</span><span>入ってすぐ左</span><br><span>小牧ICから車で約6分</span><br><span>院の前に駐車場あり（5台）</span></dd></div>
+<div><dt>ご予約</dt><dd><?php echo wp_kses( $yoyaku, array( 'span' => array() ) ); ?></dd></div>
 </dl>
 <p class="btg-sv-bt"><a href="<?php echo esc_url( $c['line'] ); ?>" target="_blank" rel="noopener">LINEで予約・相談</a><a class="tel" href="tel:<?php echo esc_attr( str_replace( '-', '', $c['tel'] ) ); ?>">電話する</a></p>
 <p class="btg-sv-dt"><span>公開日：<?php echo esc_html( $pub ); ?></span> <span>最終更新日：<?php echo esc_html( $mod ); ?></span></p>
-<p class="btg-sv-note">この記事は一般的な情報です。症状や経過には個人差があります。強い痛みやしびれが続くときは、医療機関の受診もご検討ください。</p>
+<p class="btg-sv-note"><span>この記事は一般的な情報です。</span><span>症状や経過には個人差があります。</span><span>強い痛みやしびれが続くときは、</span><span>医療機関の受診もご検討ください。</span></p>
 </div>
 </aside>
 		<?php
